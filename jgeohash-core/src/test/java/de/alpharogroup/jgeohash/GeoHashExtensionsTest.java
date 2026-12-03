@@ -40,6 +40,35 @@ public class GeoHashExtensionsTest
 {
 
 	/**
+	 * Test method for {@link GeoHashExtensions#decode(String)} with invalid characters.
+	 */
+	@Test(expectedExceptions = IllegalArgumentException.class)
+	public void testDecodeWithInvalidCharacter()
+	{
+		GeoHashExtensions.decode("u1x0a");
+	}
+
+	/**
+	 * Test method for {@link GeoHashExtensions#getAdjacent(String, String)} with invalid
+	 * characters.
+	 */
+	@Test(expectedExceptions = IllegalArgumentException.class)
+	public void testGetAdjacentWithInvalidCharacter()
+	{
+		GeoHashExtensions.getAdjacent("u1x!", Adjacent.TOP);
+	}
+
+	/**
+	 * Test method for {@link GeoHashExtensions#getAdjacent(String, String)} with an unknown
+	 * direction.
+	 */
+	@Test(expectedExceptions = IllegalArgumentException.class)
+	public void testGetAdjacentWithInvalidDirection()
+	{
+		GeoHashExtensions.getAdjacent("u1x0", "sideways");
+	}
+
+	/**
 	 * Test method for {@link GeoHashExtensions#decode(String)}.
 	 */
 	@Test
