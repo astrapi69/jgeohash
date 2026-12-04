@@ -15,6 +15,7 @@
  */
 package de.alpharogroup.jgeohash;
 
+import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertTrue;
 import static org.testng.AssertJUnit.assertEquals;
@@ -614,6 +615,57 @@ public class GeoHashExtensionsTest
 		for (Entry<String, String> entry : actual.entrySet())
 		{
 			assertEquals(expected.get(entry.getKey()), actual.get(entry.getKey()));
+		}
+	}
+
+	/**
+	 * Test method for {@link GeoHashExtensions#isValid(String)}
+	 */
+	@Test
+	public final void testIsValid()
+	{
+		assertTrue(GeoHashExtensions.isValid("u"));
+		assertTrue(GeoHashExtensions.isValid("u1x0etp"));
+		assertTrue(GeoHashExtensions.isValid("U1X0ETP"));
+		assertTrue(GeoHashExtensions.isValid("u1X0eTp"));
+		assertTrue(GeoHashExtensions.isValid("0123456789bcdefghjkmnpqrstuvwxyz"));
+		assertTrue(GeoHashExtensions.isValid(GeoHashExtensions.encode(53.5526394, 10.0067103)));
+
+		assertFalse(GeoHashExtensions.isValid(null));
+		assertFalse(GeoHashExtensions.isValid(""));
+		assertFalse(GeoHashExtensions.isValid("u1x0a"));
+		assertFalse(GeoHashExtensions.isValid("u1x!"));
+		assertFalse(GeoHashExtensions.isValid("ua10"));
+		assertFalse(GeoHashExtensions.isValid("i"));
+		assertFalse(GeoHashExtensions.isValid("l"));
+		assertFalse(GeoHashExtensions.isValid("o"));
+		assertFalse(GeoHashExtensions.isValid(" u1x0"));
+		assertFalse(GeoHashExtensions.isValid("u1x0 "));
+		// the Kelvin sign, which String#toLowerCase turns into 'k'
+		assertFalse(GeoHashExtensions.isValid("u1x\u212A"));
+	}
+
+	/**
+	 * Test method for {@link GeoHashExtensions#isValid(String)}: a geohash is valid exactly when
+	 * {@link GeoHashExtensions#decode(String)} accepts it
+	 */
+	@Test
+	public final void testIsValidMatchesDecode()
+	{
+		final String[] geohashes = { null, "", "u", "U1X0ETP", "u1x0a", "u1x!", "ua10", " u1x0" };
+		for (final String geohash : geohashes)
+		{
+			boolean decoded;
+			try
+			{
+				GeoHashExtensions.decode(geohash);
+				decoded = true;
+			}
+			catch (final IllegalArgumentException e)
+			{
+				decoded = false;
+			}
+			assertEquals("geohash: " + geohash, decoded, GeoHashExtensions.isValid(geohash));
 		}
 	}
 

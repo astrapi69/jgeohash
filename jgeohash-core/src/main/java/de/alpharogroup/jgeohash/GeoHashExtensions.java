@@ -33,7 +33,7 @@ import lombok.experimental.UtilityClass;
  * {@code l} and {@code o}. Geohash arguments are case insensitive, so {@code "U1X0"} and
  * {@code "u1x0"} denote the same cell. Every method that takes a geohash throws an
  * {@link IllegalArgumentException} if the given geohash is null, empty or contains any other
- * character.
+ * character. Use {@link #isValid(String)} to check a geohash beforehand without an exception.
  */
 @UtilityClass
 public final class GeoHashExtensions
@@ -524,6 +524,46 @@ public final class GeoHashExtensions
 	}
 
 	/**
+	 * Gets the index of the first character of the given geohash that is not part of the geohash
+	 * alphabet, in lower or upper case.
+	 *
+	 * @param geohash
+	 *            the geohash, not null
+	 * @return the index of the first invalid character, or -1 if all characters are valid
+	 */
+	private static int indexOfInvalidCharacter(final String geohash)
+	{
+		for (int index = 0; index < geohash.length(); index++)
+		{
+			if (!DECODE_MAP.containsKey(geohash.charAt(index)))
+			{
+				return index;
+			}
+		}
+		return -1;
+	}
+
+	/**
+	 * Checks if the given geohash is valid, so that every method of this class that takes a
+	 * geohash accepts it. A valid geohash is not empty and consists only of the characters
+	 * {@code 0-9} and {@code b-z} without {@code a}, {@code i}, {@code l} and {@code o}, in lower
+	 * or upper case. The length is not limited.
+	 * <p>
+	 * Use this method to check input, for instance from a user or a file, before it is passed to
+	 * {@link #decode(String)}, {@link #getAdjacent(String, String)} or the other methods, instead
+	 * of catching their {@link IllegalArgumentException}.
+	 *
+	 * @param geohash
+	 *            the geohash to check, may be null
+	 * @return true if the given geohash is valid, false if it is null, empty or contains an invalid
+	 *         character
+	 */
+	public static boolean isValid(final String geohash)
+	{
+		return (geohash != null) && !geohash.isEmpty() && (indexOfInvalidCharacter(geohash) == -1);
+	}
+
+	/**
 	 * Validates the given direction.
 	 *
 	 * @param direction
@@ -559,15 +599,12 @@ public final class GeoHashExtensions
 		{
 			throw new IllegalArgumentException("Argument geohash should not be null or empty.");
 		}
-		for (int index = 0; index < geohash.length(); index++)
+		final int index = indexOfInvalidCharacter(geohash);
+		if (index != -1)
 		{
-			final char character = geohash.charAt(index);
-			if (!DECODE_MAP.containsKey(character))
-			{
-				throw new IllegalArgumentException("Argument geohash contains the invalid character '"
-					+ character + "' at index " + index + ", valid characters are "
-					+ new String(BASE_32) + ".");
-			}
+			throw new IllegalArgumentException("Argument geohash contains the invalid character '"
+				+ geohash.charAt(index) + "' at index " + index + ", valid characters are "
+				+ new String(BASE_32) + ".");
 		}
 	}
 
