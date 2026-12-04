@@ -80,7 +80,13 @@ public final class GeoHashExtensions
 		for (int i = 0; i < geohash.length(); i++)
 		{
 
-			final int cd = DECODE_MAP.get(geohash.charAt(i));
+			final Integer value = DECODE_MAP.get(geohash.charAt(i));
+			if (value == null)
+			{
+				throw new IllegalArgumentException("Argument geohash contains the invalid character '"
+					+ geohash.charAt(i) + "' at index " + i + ".");
+			}
+			final int cd = value;
 
 			for (int j = 0; j < bits.length; j++)
 			{
@@ -234,6 +240,19 @@ public final class GeoHashExtensions
 			throw new IllegalArgumentException("Argument direction should not be null or empty.");
 		}
 		final String lowerCaseGeohash = geohash.toLowerCase();
+		for (int index = 0; index < lowerCaseGeohash.length(); index++)
+		{
+			if (!DECODE_MAP.containsKey(lowerCaseGeohash.charAt(index)))
+			{
+				throw new IllegalArgumentException(
+					"Argument geohash contains the invalid character '" + geohash.charAt(index)
+						+ "' at index " + index + ".");
+			}
+		}
+		if (!Adjacent.Borders.borders.containsKey(direction))
+		{
+			throw new IllegalArgumentException("Argument direction is invalid: " + direction);
+		}
 		final char lastChar = lowerCaseGeohash.charAt(lowerCaseGeohash.length() - 1);
 		final int modulo = lowerCaseGeohash.length() % 2;
 		final String type = modulo == 0 ? Adjacent.ODD : Adjacent.EVEN;
