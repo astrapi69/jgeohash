@@ -37,4 +37,16 @@ jobs:
 
       - name: Verify with Gradle
         run: ./gradlew build
+
+      # Coverage for the Codecov badge in README.md. It came from Travis CI, which no longer runs.
+      # ./gradlew build already writes the JaCoCo XML reports (check depends on jacocoTestReport),
+      # and one job of the matrix is enough. The upload needs the repository secret CODECOV_TOKEN;
+      # without it the upload fails, but the build does not
+      - name: Upload coverage to Codecov
+        if: matrix.os == 'ubuntu-latest' && matrix.java == 11
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./jgeohash-core/build/reports/jacoco/test/jacocoTestReport.xml,./jgeohash-geoip/build/reports/jacoco/test/jacocoTestReport.xml
+          fail_ci_if_error: false
 ...
