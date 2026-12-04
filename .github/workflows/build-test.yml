@@ -48,5 +48,7 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./jgeohash-core/build/reports/jacoco/test/jacocoTestReport.xml,./jgeohash-geoip/build/reports/jacoco/test/jacocoTestReport.xml
+          # only these files: the search also took .idea/runConfigurations/*code_coverage*.xml
+          disable_search: true
           fail_ci_if_error: false
 ...
