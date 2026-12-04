@@ -73,6 +73,35 @@ public class GeoHashPointTest
 	}
 
 	/**
+	 * Test method for {@link GeoHashPoint#GeoHashPoint(String)}
+	 */
+	@Test
+	public final void testConstructorWithGeohash()
+	{
+		GeoHashPoint expected;
+		GeoHashPoint actual;
+		double[] decoded;
+
+		decoded = GeoHashExtensions.decode("u1x0etp");
+		actual = new GeoHashPoint("u1x0etp");
+		assertEquals(actual.getLatitude(), decoded[0]);
+		assertEquals(actual.getLongitude(), decoded[1]);
+
+		expected = actual;
+		actual = new GeoHashPoint("U1X0ETP");
+		assertEquals(actual, expected);
+	}
+
+	/**
+	 * Test method for {@link GeoHashPoint#GeoHashPoint(String)} with an invalid character
+	 */
+	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = ".*invalid character 'a' at index 4.*")
+	public final void testConstructorWithInvalidGeohash()
+	{
+		new GeoHashPoint("u1x0a");
+	}
+
+	/**
 	 * Test method for {@link GeoHashPoint#equals(Object)} , {@link GeoHashPoint#hashCode()} and
 	 * {@link GeoHashPoint#toString()}
 	 */

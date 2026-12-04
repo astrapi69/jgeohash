@@ -5,6 +5,25 @@
 Version 2.7-SNAPSHOT
 -------------
 
+CHANGED:
+
+- GeoHashExtensions throws an IllegalArgumentException with the offending character and its index
+  for a geohash with a character outside the geohash alphabet, instead of a NullPointerException
+  in decode or an ArrayIndexOutOfBoundsException in getAdjacent (#37)
+- GeoHashExtensions#getAdjacent no longer returns a wrong cell for a geohash with an invalid
+  character before the last one, it throws an IllegalArgumentException
+- GeoHashExtensions#getAdjacent throws an IllegalArgumentException that lists the valid directions
+  for an unknown direction, instead of a NullPointerException (#37)
+- GeoHashExtensions#getAdjacent(String, String...) validates the geohash also when no direction is
+  given, and throws an IllegalArgumentException for a null directions array
+- geohash arguments are case insensitive everywhere: decode, decodeAndRound, getLatitude,
+  getLongitude and new GeoHashPoint(String) accept upper case like getAdjacent already did
+- the message for a null or empty geohash is "Argument geohash should not be null or empty." in
+  all methods
+- new GeoHashPoint(String) decodes the geohash once instead of twice
+- javadoc of GeoHashExtensions documents the IllegalArgumentException of every method that takes a
+  geohash
+
 Version 2.6
 -------------
 

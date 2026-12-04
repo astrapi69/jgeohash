@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import de.alpharogroup.jgeohash.model.FirstAndSecondRingRegion;
@@ -27,6 +28,12 @@ import lombok.experimental.UtilityClass;
 
 /**
  * The class {@link GeoHashExtensions}. This class is based on http://en.wikipedia.org/wiki/Geohash.
+ * <p>
+ * A geohash consists of the characters {@code 0-9} and {@code b-z} without {@code a}, {@code i},
+ * {@code l} and {@code o}. Geohash arguments are case insensitive, so {@code "U1X0"} and
+ * {@code "u1x0"} denote the same cell. Every method that takes a geohash throws an
+ * {@link IllegalArgumentException} if the given geohash is null, empty or contains any other
+ * character.
  */
 @UtilityClass
 public final class GeoHashExtensions
@@ -39,14 +46,19 @@ public final class GeoHashExtensions
 			'c', 'd', 'e', 'f', 'g', 'h', 'j', 'k', 'm', 'n', 'p', 'q', 'r', 's', 't', 'u', 'v',
 			'w', 'x', 'y', 'z' };
 
-	/** The Constant DECODE_MAP. */
+	/**
+	 * The Constant DECODE_MAP that maps every valid geohash character, in lower and upper case, to
+	 * its value.
+	 */
 	private final static Map<Character, Integer> DECODE_MAP = new HashMap<>();
 	static
 	{
 		int counter = 0;
 		for (final char c : BASE_32)
 		{
-			DECODE_MAP.put(c, counter++);
+			DECODE_MAP.put(c, counter);
+			DECODE_MAP.put(Character.toUpperCase(c), counter);
+			counter++;
 		}
 	}
 
@@ -60,15 +72,15 @@ public final class GeoHashExtensions
 	 * Decode the given geohash into a latitude and longitude.
 	 *
 	 * @param geohash
-	 *            the geohash
-	 * @return the double[]
+	 *            the geohash, case insensitive
+	 * @return an array with the latitude, the longitude, the latitude error and the longitude error
+	 *         in this order
+	 * @throws IllegalArgumentException
+	 *             if the given geohash is null, empty or contains an invalid character
 	 */
 	public static double[] decode(final String geohash)
 	{
-		if ((geohash == null) || geohash.isEmpty())
-		{
-			throw new IllegalArgumentException("Argument geohash should not be null.");
-		}
+		validateGeohash(geohash);
 
 		boolean even = true;
 		double latitudeError = 90.0;
@@ -80,13 +92,7 @@ public final class GeoHashExtensions
 		for (int i = 0; i < geohash.length(); i++)
 		{
 
-			final Integer value = DECODE_MAP.get(geohash.charAt(i));
-			if (value == null)
-			{
-				throw new IllegalArgumentException("Argument geohash contains the invalid character '"
-					+ geohash.charAt(i) + "' at index " + i + ".");
-			}
-			final int cd = value;
+			final int cd = DECODE_MAP.get(geohash.charAt(i));
 
 			for (int j = 0; j < bits.length; j++)
 			{
@@ -129,11 +135,14 @@ public final class GeoHashExtensions
 	}
 
 	/**
-	 * Decodes the given geohash into a latitude and longitude.
+	 * Decodes the given geohash into a latitude and longitude, both rounded to the precision of the
+	 * given geohash.
 	 *
 	 * @param geohash
-	 *            the geohash
-	 * @return the double[]
+	 *            the geohash, case insensitive
+	 * @return an array with the rounded latitude and the rounded longitude in this order
+	 * @throws IllegalArgumentException
+	 *             if the given geohash is null, empty or contains an invalid character
 	 */
 	public static double[] decodeAndRound(final String geohash)
 	{
@@ -224,65 +233,45 @@ public final class GeoHashExtensions
 	 * adjacent geohash code will be returned.
 	 *
 	 * @param geohash
-	 *            the geohash
+	 *            the geohash, case insensitive
 	 * @param direction
-	 *            the direction
-	 * @return the geohash code for the adjacent from the given direction.
+	 *            the direction, one of {@link Adjacent#TOP}, {@link Adjacent#BOTTOM},
+	 *            {@link Adjacent#RIGHT} or {@link Adjacent#LEFT}
+	 * @return the geohash code for the adjacent from the given direction in lower case.
+	 * @throws IllegalArgumentException
+	 *             if the given geohash is null, empty or contains an invalid character, or if the
+	 *             given direction is null, empty or not one of the four directions above
 	 */
 	public static String getAdjacent(final String geohash, final String direction)
 	{
-		if ((geohash == null) || geohash.isEmpty())
-		{
-			throw new IllegalArgumentException("Argument geohash should not be null or empty.");
-		}
-		if ((direction == null) || direction.isEmpty())
-		{
-			throw new IllegalArgumentException("Argument direction should not be null or empty.");
-		}
-		final String lowerCaseGeohash = geohash.toLowerCase();
-		for (int index = 0; index < lowerCaseGeohash.length(); index++)
-		{
-			if (!DECODE_MAP.containsKey(lowerCaseGeohash.charAt(index)))
-			{
-				throw new IllegalArgumentException(
-					"Argument geohash contains the invalid character '" + geohash.charAt(index)
-						+ "' at index " + index + ".");
-			}
-		}
-		if (!Adjacent.Borders.borders.containsKey(direction))
-		{
-			throw new IllegalArgumentException("Argument direction is invalid: " + direction);
-		}
-		final char lastChar = lowerCaseGeohash.charAt(lowerCaseGeohash.length() - 1);
-		final int modulo = lowerCaseGeohash.length() % 2;
-		final String type = modulo == 0 ? Adjacent.ODD : Adjacent.EVEN;
-		String base = lowerCaseGeohash.substring(0, lowerCaseGeohash.length() - 1);
-		final Map<String, String> borderDirection = Adjacent.Borders.borders.get(direction);
-		final String borderDirectionType = borderDirection.get(type);
-		final int indexOfLastChar = borderDirectionType.indexOf(lastChar);
-		if ((indexOfLastChar != -1) && !base.isEmpty())
-		{
-			base = getAdjacent(base, direction);
-		}
-		final Map<String, String> neighborsDirection = Adjacent.Neighbors.neighbors.get(direction);
-		final String neighborsDirectionType = neighborsDirection.get(type);
-		final int i = neighborsDirectionType.indexOf(lastChar);
-		final char r = BASE_32[i];
-		return base + r;
+		validateGeohash(geohash);
+		validateDirection(direction);
+		return getAdjacentOfValidGeohash(geohash.toLowerCase(Locale.ROOT), direction);
 	}
 
 	/**
-	 * Gets the adjacent from the given directions. For instance if directions is 'top' and 'feft'
+	 * Gets the adjacent from the given directions. For instance if directions is 'top' and 'left'
 	 * then the topleft adjacent geohash code will be returned.
 	 *
 	 * @param geohash
-	 *            the geohash
+	 *            the geohash, case insensitive
 	 * @param directions
-	 *            the directions
-	 * @return the geohash code for the adjacent from the given directions.
+	 *            the directions, each one of {@link Adjacent#TOP}, {@link Adjacent#BOTTOM},
+	 *            {@link Adjacent#RIGHT} or {@link Adjacent#LEFT}
+	 * @return the geohash code for the adjacent from the given directions in lower case, or the
+	 *         given geohash unchanged if no direction is given.
+	 * @throws IllegalArgumentException
+	 *             if the given geohash is null, empty or contains an invalid character, if the
+	 *             given directions array is null, or if one of the given directions is null, empty
+	 *             or not one of the four directions above
 	 */
 	public static String getAdjacent(final String geohash, final String... directions)
 	{
+		validateGeohash(geohash);
+		if (directions == null)
+		{
+			throw new IllegalArgumentException("Argument directions should not be null.");
+		}
 		String geohashresult = geohash;
 		for (final String direction : directions)
 		{
@@ -292,18 +281,48 @@ public final class GeoHashExtensions
 	}
 
 	/**
+	 * Gets the adjacent from the given direction of a geohash that is already validated and in
+	 * lower case. Recurses into the parent cell when the given cell lies on the border of its
+	 * parent in the given direction, without validating again.
+	 *
+	 * @param geohash
+	 *            the valid geohash in lower case
+	 * @param direction
+	 *            the valid direction
+	 * @return the geohash code for the adjacent from the given direction.
+	 */
+	private static String getAdjacentOfValidGeohash(final String geohash, final String direction)
+	{
+		final char lastChar = geohash.charAt(geohash.length() - 1);
+		final int modulo = geohash.length() % 2;
+		final String type = modulo == 0 ? Adjacent.ODD : Adjacent.EVEN;
+		String base = geohash.substring(0, geohash.length() - 1);
+		final Map<String, String> borderDirection = Adjacent.Borders.borders.get(direction);
+		final String borderDirectionType = borderDirection.get(type);
+		final int indexOfLastChar = borderDirectionType.indexOf(lastChar);
+		if ((indexOfLastChar != -1) && !base.isEmpty())
+		{
+			base = getAdjacentOfValidGeohash(base, direction);
+		}
+		final Map<String, String> neighborsDirection = Adjacent.Neighbors.neighbors.get(direction);
+		final String neighborsDirectionType = neighborsDirection.get(type);
+		final int i = neighborsDirectionType.indexOf(lastChar);
+		final char r = BASE_32[i];
+		return base + r;
+	}
+
+	/**
 	 * Gets the all adjacent areas list.
 	 *
 	 * @param geohash
 	 *            the geohash
 	 * @return the all adjacent areas list
+	 * @throws IllegalArgumentException
+	 *             if the given geohash is null, empty or contains an invalid character
 	 */
 	public static List<String> getAllAdjacentAreasList(final String geohash)
 	{
-		if ((geohash == null) || geohash.isEmpty())
-		{
-			throw new IllegalArgumentException("Argument geohash should not be null.");
-		}
+		validateGeohash(geohash);
 
 		final List<String> adjacentAreas = new ArrayList<>();
 		final String top = GeoHashExtensions.getAdjacent(geohash, Adjacent.TOP);
@@ -333,13 +352,12 @@ public final class GeoHashExtensions
 	 * @param geohash
 	 *            the geohash
 	 * @return all geohash cells around the given geohash cell.
+	 * @throws IllegalArgumentException
+	 *             if the given geohash is null, empty or contains an invalid character
 	 */
 	public static Map<String, String> getAllAdjacentAreasMap(final String geohash)
 	{
-		if ((geohash == null) || geohash.isEmpty())
-		{
-			throw new IllegalArgumentException("Argument geohash should not be null.");
-		}
+		validateGeohash(geohash);
 
 		final String top = GeoHashExtensions.getAdjacent(geohash, Adjacent.TOP);
 		final String bottom = GeoHashExtensions.getAdjacent(geohash, Adjacent.BOTTOM);
@@ -372,6 +390,8 @@ public final class GeoHashExtensions
 	 *            the geohash cell.
 	 * @return the {@link FirstAndSecondRingRegion} that encapsulates the cells of the first and
 	 *         second ring region around the given geohash cell.
+	 * @throws IllegalArgumentException
+	 *             if the given geohash is null, empty or contains an invalid character
 	 */
 	public static FirstAndSecondRingRegion getFirstAndSecondRingRegion(final String geohash)
 	{
@@ -384,6 +404,8 @@ public final class GeoHashExtensions
 	 * @param geohash
 	 *            the geohash cell.
 	 * @return the {@link FirstRingRegion} object calculated from the given geohash value.
+	 * @throws IllegalArgumentException
+	 *             if the given geohash is null, empty or contains an invalid character
 	 */
 	public static FirstRingRegion getFirstRingRegion(final String geohash)
 	{
@@ -396,6 +418,8 @@ public final class GeoHashExtensions
 	 * @param geohash
 	 *            the geohash
 	 * @return the latitude
+	 * @throws IllegalArgumentException
+	 *             if the given geohash is null, empty or contains an invalid character
 	 */
 	public static double getLatitude(final String geohash)
 	{
@@ -408,6 +432,8 @@ public final class GeoHashExtensions
 	 * @param geohash
 	 *            the geohash
 	 * @return the longitude
+	 * @throws IllegalArgumentException
+	 *             if the given geohash is null, empty or contains an invalid character
 	 */
 	public static double getLongitude(final String geohash)
 	{
@@ -439,6 +465,8 @@ public final class GeoHashExtensions
 	 *            the geohash
 	 * @return the eight cells around the given geohash cell so the first ring inclusive the given
 	 *         geohash cell and cells from the second ring.
+	 * @throws IllegalArgumentException
+	 *             if the given geohash is null, empty or contains an invalid character
 	 */
 	public static Map<String, String> getTwentyFiveAreasMap(final String geohash)
 	{
@@ -493,6 +521,54 @@ public final class GeoHashExtensions
 		adjacentAreas.put(Adjacent.LEFT_LEFT, leftLeft);
 
 		return adjacentAreas;
+	}
+
+	/**
+	 * Validates the given direction.
+	 *
+	 * @param direction
+	 *            the direction to validate
+	 * @throws IllegalArgumentException
+	 *             if the given direction is null, empty or not one of {@link Adjacent#TOP},
+	 *             {@link Adjacent#BOTTOM}, {@link Adjacent#RIGHT} or {@link Adjacent#LEFT}
+	 */
+	private static void validateDirection(final String direction)
+	{
+		if ((direction == null) || direction.isEmpty())
+		{
+			throw new IllegalArgumentException("Argument direction should not be null or empty.");
+		}
+		if (!Adjacent.Borders.borders.containsKey(direction))
+		{
+			throw new IllegalArgumentException("Argument direction '" + direction
+				+ "' is invalid, valid directions are " + Adjacent.Borders.borders.keySet() + ".");
+		}
+	}
+
+	/**
+	 * Validates the given geohash.
+	 *
+	 * @param geohash
+	 *            the geohash to validate, case insensitive
+	 * @throws IllegalArgumentException
+	 *             if the given geohash is null, empty or contains an invalid character
+	 */
+	private static void validateGeohash(final String geohash)
+	{
+		if ((geohash == null) || geohash.isEmpty())
+		{
+			throw new IllegalArgumentException("Argument geohash should not be null or empty.");
+		}
+		for (int index = 0; index < geohash.length(); index++)
+		{
+			final char character = geohash.charAt(index);
+			if (!DECODE_MAP.containsKey(character))
+			{
+				throw new IllegalArgumentException("Argument geohash contains the invalid character '"
+					+ character + "' at index " + index + ", valid characters are "
+					+ new String(BASE_32) + ".");
+			}
+		}
 	}
 
 }

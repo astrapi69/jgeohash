@@ -89,11 +89,25 @@ public class GeoHashPoint extends Point
 	 * Instantiates a new {@link GeoHashPoint}.
 	 *
 	 * @param geohash
-	 *            the Geohash code.
+	 *            the Geohash code, case insensitive.
+	 * @throws IllegalArgumentException
+	 *             if the given geohash is null, empty or contains an invalid character
 	 */
 	public GeoHashPoint(final String geohash)
 	{
-		super(GeoHashExtensions.decode(geohash)[0], GeoHashExtensions.decode(geohash)[1]);
+		this(GeoHashExtensions.decode(geohash));
+	}
+
+	/**
+	 * Instantiates a new {@link GeoHashPoint} from the result of
+	 * {@link GeoHashExtensions#decode(String)}, so the geohash is decoded only once.
+	 *
+	 * @param decoded
+	 *            the decoded geohash with the latitude at index 0 and the longitude at index 1
+	 */
+	private GeoHashPoint(final double[] decoded)
+	{
+		super(decoded[0], decoded[1]);
 	}
 
 	/**

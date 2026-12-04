@@ -40,35 +40,6 @@ public class GeoHashExtensionsTest
 {
 
 	/**
-	 * Test method for {@link GeoHashExtensions#decode(String)} with invalid characters.
-	 */
-	@Test(expectedExceptions = IllegalArgumentException.class)
-	public void testDecodeWithInvalidCharacter()
-	{
-		GeoHashExtensions.decode("u1x0a");
-	}
-
-	/**
-	 * Test method for {@link GeoHashExtensions#getAdjacent(String, String)} with invalid
-	 * characters.
-	 */
-	@Test(expectedExceptions = IllegalArgumentException.class)
-	public void testGetAdjacentWithInvalidCharacter()
-	{
-		GeoHashExtensions.getAdjacent("u1x!", Adjacent.TOP);
-	}
-
-	/**
-	 * Test method for {@link GeoHashExtensions#getAdjacent(String, String)} with an unknown
-	 * direction.
-	 */
-	@Test(expectedExceptions = IllegalArgumentException.class)
-	public void testGetAdjacentWithInvalidDirection()
-	{
-		GeoHashExtensions.getAdjacent("u1x0", "sideways");
-	}
-
-	/**
 	 * Test method for {@link GeoHashExtensions#decode(String)}.
 	 */
 	@Test
@@ -144,12 +115,39 @@ public class GeoHashExtensionsTest
 	}
 
 	/**
+	 * Test method for {@link GeoHashExtensions#decode(String)} with a character that is not part
+	 * of the geohash alphabet
+	 */
+	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = ".*invalid character 'a' at index 4.*")
+	public final void testDecodeWithInvalidCharacter()
+	{
+		GeoHashExtensions.decode("u1x0a");
+	}
+
+	/**
 	 * Test method for {@link GeoHashExtensions#decode(String)} with null value
 	 */
 	@Test(expectedExceptions = IllegalArgumentException.class)
 	public final void testDecodeWithNullValue()
 	{
 		GeoHashExtensions.decode(null);
+	}
+
+	/**
+	 * Test method for {@link GeoHashExtensions#decode(String)} with an upper case geohash
+	 */
+	@Test
+	public final void testDecodeWithUpperCaseValue()
+	{
+		double[] expected;
+		double[] actual;
+
+		expected = GeoHashExtensions.decode("u1x0etp");
+		actual = GeoHashExtensions.decode("U1X0ETP");
+		for (int i = 0; i < expected.length; i++)
+		{
+			assertEquals(expected[i], actual[i]);
+		}
 	}
 
 	/**
@@ -291,6 +289,26 @@ public class GeoHashExtensionsTest
 	}
 
 	/**
+	 * Test method for {@link GeoHashExtensions#getAdjacent(String, String...)} with directions
+	 * null value
+	 */
+	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Argument directions should not be null.")
+	public final void testGetAdjacentStringStringArrayDirectionsNullValue()
+	{
+		GeoHashExtensions.getAdjacent("u", (String[])null);
+	}
+
+	/**
+	 * Test method for {@link GeoHashExtensions#getAdjacent(String, String...)} with an invalid
+	 * geohash and no direction
+	 */
+	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = ".*invalid character '!' at index 1.*")
+	public final void testGetAdjacentStringStringArrayGeohashInvalidCharacter()
+	{
+		GeoHashExtensions.getAdjacent("u!!", new String[0]);
+	}
+
+	/**
 	 * Test method for {@link GeoHashExtensions#getAdjacent(String, String)} with direction empty
 	 * value
 	 */
@@ -298,6 +316,16 @@ public class GeoHashExtensionsTest
 	public final void testGetAdjacentStringStringDirectionEmptyValue()
 	{
 		GeoHashExtensions.getAdjacent("u", "");
+	}
+
+	/**
+	 * Test method for {@link GeoHashExtensions#getAdjacent(String, String)} with an unknown
+	 * direction
+	 */
+	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Argument direction 'sideways' is invalid, valid directions are \\[top, bottom, right, left\\].")
+	public final void testGetAdjacentStringStringDirectionInvalidValue()
+	{
+		GeoHashExtensions.getAdjacent("u1x0", "sideways");
 	}
 
 	/**
@@ -311,6 +339,16 @@ public class GeoHashExtensionsTest
 	}
 
 	/**
+	 * Test method for {@link GeoHashExtensions#getAdjacent(String, String)} with a combined
+	 * direction constant that only names a cell of a region and is no direction to move in
+	 */
+	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Argument direction 'topleft' is invalid.*")
+	public final void testGetAdjacentStringStringDirectionUnsupportedValue()
+	{
+		GeoHashExtensions.getAdjacent("u1x0", Adjacent.TOP_LEFT);
+	}
+
+	/**
 	 * Test method for {@link GeoHashExtensions#getAdjacent(String, String)} with geohash empty
 	 * value
 	 */
@@ -321,12 +359,48 @@ public class GeoHashExtensionsTest
 	}
 
 	/**
+	 * Test method for {@link GeoHashExtensions#getAdjacent(String, String)} with an invalid last
+	 * character
+	 */
+	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = ".*invalid character '!' at index 3.*")
+	public final void testGetAdjacentStringStringGeohashInvalidCharacter()
+	{
+		GeoHashExtensions.getAdjacent("u1x!", Adjacent.TOP);
+	}
+
+	/**
+	 * Test method for {@link GeoHashExtensions#getAdjacent(String, String)} with an invalid
+	 * character that is not the last one. Before the validation this returned a wrong cell instead
+	 * of failing.
+	 */
+	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = ".*invalid character 'a' at index 1.*")
+	public final void testGetAdjacentStringStringGeohashInvalidCharacterNotLast()
+	{
+		GeoHashExtensions.getAdjacent("ua10", Adjacent.TOP);
+	}
+
+	/**
 	 * Test method for {@link GeoHashExtensions#getAdjacent(String, String)} with geohash null value
 	 */
 	@Test(expectedExceptions = IllegalArgumentException.class)
 	public final void testGetAdjacentStringStringGeohashNullValue()
 	{
 		GeoHashExtensions.getAdjacent(null, Adjacent.TOP);
+	}
+
+	/**
+	 * Test method for {@link GeoHashExtensions#getAdjacent(String, String)} with an upper case
+	 * geohash
+	 */
+	@Test
+	public final void testGetAdjacentStringStringGeohashUpperCaseValue()
+	{
+		String expected;
+		String actual;
+
+		expected = "u1x0etr";
+		actual = GeoHashExtensions.getAdjacent("U1X0ETP", Adjacent.TOP);
+		assertEquals(expected, actual);
 	}
 
 	/**
@@ -359,6 +433,16 @@ public class GeoHashExtensionsTest
 	public final void testGetAllAdjacentAreasListNullValue()
 	{
 		GeoHashExtensions.getAllAdjacentAreasList(null);
+	}
+
+	/**
+	 * Test method for {@link GeoHashExtensions#getAllAdjacentAreasList(String)} with an invalid
+	 * character
+	 */
+	@Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = ".*invalid character 'o' at index 3.*")
+	public final void testGetAllAdjacentAreasListWithInvalidCharacter()
+	{
+		GeoHashExtensions.getAllAdjacentAreasList("u1xo");
 	}
 
 	/**
