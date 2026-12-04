@@ -1,10 +1,8 @@
 # Overview
 <div style="text-align: center">
 
-[![build status](https://travis-ci.com/astrapi69/jgeohash.svg?branch=master)](https://travis-ci.com/astrapi69/jgeohash)
 [![Java CI build and test](https://github.com/astrapi69/jgeohash/actions/workflows/build-test.yml/badge.svg)](https://github.com/astrapi69/jgeohash/actions/workflows/build-test.yml)
 [![Coverage Status](https://codecov.io/gh/astrapi69/jgeohash/branch/develop/graph/badge.svg)](https://codecov.io/gh/astrapi69/jgeohash)
-[![Coverage Status](https://coveralls.io/repos/github/astrapi69/jgeohash/badge.svg?branch=develop)](https://coveralls.io/github/astrapi69/jgeohash?branch=develop)
 [![open issues](https://img.shields.io/github/issues/astrapi69/jgeohash.svg?style=flat)](https://github.com/astrapi69/jgeohash/issues)
 [![license apache2](https://img.shields.io/badge/license-apache2-blue.svg)](http://www.apache.org/licenses/LICENSE-2.0)
 [![Donate](https://img.shields.io/badge/donate-❤-ff2244.svg)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=GVBTWLRAZ7HB8)
@@ -100,26 +98,20 @@ The source code comes under the liberal Apache License V2.0, making jgeohash gre
 
 ## Maven Central
 
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/de.alpharogroup/jgeohash-core/badge.svg)](https://maven-badges.herokuapp.com/maven-central/de.alpharogroup/jgeohash-core) jgeohash-core 
+[![Maven Central](https://img.shields.io/maven-central/v/de.alpharogroup/jgeohash-core.svg)](https://central.sonatype.com/artifact/de.alpharogroup/jgeohash-core) jgeohash-core 
 
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/de.alpharogroup/jgeohash-geoip/badge.svg)](https://maven-badges.herokuapp.com/maven-central/de.alpharogroup/jgeohash-geoip) jgeohash-geoip
-
-## javadoc
-
-[![Javadocs](http://www.javadoc.io/badge/de.alpharogroup/jgeohash.svg)](http://www.javadoc.io/doc/de.alpharogroup/jgeohash-core) jgeohash-core 
-
-[![Javadocs](http://www.javadoc.io/badge/de.alpharogroup/jgeohash.svg)](http://www.javadoc.io/doc/de.alpharogroup/jgeohash-geoip) jgeohash-geoip 
+[![Maven Central](https://img.shields.io/maven-central/v/de.alpharogroup/jgeohash-geoip.svg)](https://central.sonatype.com/artifact/de.alpharogroup/jgeohash-geoip) jgeohash-geoip
 
 ## javadoc
 
-jgeohash-core [![Javadocs](http://www.javadoc.io/badge/de.alpharogroup/jgeohash.svg)](http://www.javadoc.io/doc/de.alpharogroup/jgeohash-core)
+[![Javadocs](https://www.javadoc.io/badge/de.alpharogroup/jgeohash-core.svg)](https://www.javadoc.io/doc/de.alpharogroup/jgeohash-core) jgeohash-core
 
-jgeohash-geoip [![Javadocs](http://www.javadoc.io/badge/de.alpharogroup/jgeohash.svg)](http://www.javadoc.io/doc/de.alpharogroup/jgeohash-geoip)
+[![Javadocs](https://www.javadoc.io/badge/de.alpharogroup/jgeohash-geoip.svg)](https://www.javadoc.io/doc/de.alpharogroup/jgeohash-geoip) jgeohash-geoip
 
 ## Maven dependency
 
-Maven dependency is now on sonatype.
-Check out [sonatype repository](https://oss.sonatype.org/index.html#nexus-search;quick~jgeohash) for latest snapshots and releases.
+Maven dependency is on Maven Central.
+Check out [Maven Central](https://central.sonatype.com/search?q=g:de.alpharogroup+jgeohash) for the latest releases.
 
 You can add the following maven dependencies to your project `pom.xml` if you want to import the library. 
 
@@ -216,24 +208,11 @@ The changelog is moved in its own file. It can be found on following [page](http
 
 ## Credits
 
-|**Travis CI**|
-|     :---:      |
-|![Travis CI](https://travis-ci.com/images/logos/TravisCI-Full-Color.png) <img width=500/>|
-|[![build status](https://travis-ci.com/astrapi69/jgeohash.svg?branch=master)](https://travis-ci.com/astrapi69/jgeohash) |
-|Special thanks to [Travis CI](https://travis-ci.com) for providing a free continuous integration service for open source projects|
-|     <img width=1000/>     |
-
 |**Nexus Sonatype repositories**|
 |     :---:      |
-|[![sonatype repository](https://img.shields.io/nexus/r/https/oss.sonatype.org/de.alpharogroup/jgeohash-core.svg?style=for-the-badge)](https://oss.sonatype.org/index.html#nexus-search;gav~de.alpharogroup~jgeohash-core~~~) jgeohash-core|
-|[![sonatype repository](https://img.shields.io/nexus/r/https/oss.sonatype.org/de.alpharogroup/jgeohash-geoip.svg?style=for-the-badge)](https://oss.sonatype.org/index.html#nexus-search;gav~de.alpharogroup~jgeohash-geoip~~~) jgeohash-geoip|
+|[![Maven Central](https://img.shields.io/maven-central/v/de.alpharogroup/jgeohash-core.svg?style=for-the-badge)](https://central.sonatype.com/artifact/de.alpharogroup/jgeohash-core) jgeohash-core|
+|[![Maven Central](https://img.shields.io/maven-central/v/de.alpharogroup/jgeohash-geoip.svg?style=for-the-badge)](https://central.sonatype.com/artifact/de.alpharogroup/jgeohash-geoip) jgeohash-geoip|
 |Special thanks to [sonatype repository](https://www.sonatype.com) for providing a free maven repository service for open source projects|
-|     <img width=1000/>     |
-
-|**coveralls.io**|
-|     :---:      |
-|[![Coverage Status](https://coveralls.io/repos/github/astrapi69/jgeohash/badge.svg?branch=develop)](https://coveralls.io/github/astrapi69/jgeohash?branch=master)|
-|Special thanks to [coveralls.io](https://coveralls.io) for providing a free code coverage for open source projects|
 |     <img width=1000/>     |
 
 |**javadoc.io**|

@@ -28,6 +28,11 @@ CHANGED:
 - new GeoHashPoint(String) decodes the geohash once instead of twice
 - javadoc of GeoHashExtensions documents the IllegalArgumentException of every method that takes a
   geohash
+- Travis CI removed (.travis.yml and its badges), the CI runs on GitHub Actions; the coverage for
+  the Codecov badge is uploaded from GitHub Actions now
+- dead badges and links in README.md: Coveralls removed (never set up), the OSSRH and
+  maven-badges.herokuapp.com badges replaced with Maven Central badges, the javadoc.io badges ask
+  for jgeohash-core and jgeohash-geoip instead of the nonexistent artifact jgeohash
 
 Version 2.6
 -------------
