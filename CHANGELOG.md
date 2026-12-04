@@ -33,6 +33,8 @@ CHANGED:
 - dead badges and links in README.md: Coveralls removed (never set up), the OSSRH and
   maven-badges.herokuapp.com badges replaced with Maven Central badges, the javadoc.io badges ask
   for jgeohash-core and jgeohash-geoip instead of the nonexistent artifact jgeohash
+- CI caches the Gradle distribution and dependencies between runs, and uses actions/checkout
+  v7.0.1 instead of v2
 
 Version 2.6
 -------------

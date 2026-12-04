@@ -25,7 +25,8 @@ jobs:
       max-parallel: 4
     name: Test JDK ${{ matrix.java }}, ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v2
+      # the version and commit dependency-submission.yml uses; v2 ran on the deprecated Node.js 20
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up JDK ${{ matrix.java }}
         # setup-java 1 installed an x64 JDK on the ARM macOS runners, which did not run there for any
         # version ("JAVA_HOME is set to an invalid directory", #32). The current one installs the
@@ -34,6 +35,10 @@ jobs:
         with:
           java-version: ${{ matrix.java }}
           distribution: 'zulu'
+          # Caches ~/.gradle/caches and ~/.gradle/wrapper per OS, keyed by the hash of the Gradle
+          # build files, so a job no longer downloads the Gradle distribution and every dependency.
+          # Parallel jobs and Dependabot runs resolving from Maven Central once got 429 (#39)
+          cache: 'gradle'
 
       - name: Verify with Gradle
         run: ./gradlew build
