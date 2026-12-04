@@ -5,6 +5,11 @@
 Version 2.7-SNAPSHOT
 -------------
 
+ADDED:
+
+- GeoHashExtensions#isValid(String) checks a geohash without an exception: true if every method
+  that takes a geohash accepts it, false if it is null, empty or contains an invalid character
+
 CHANGED:
 
 - GeoHashExtensions throws an IllegalArgumentException with the offending character and its index
