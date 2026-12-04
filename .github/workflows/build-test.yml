@@ -1,9 +1,14 @@
 name: Java CI build and test
 
-on: [push]
+on:
+  push:
+  # A pull request from a fork runs no push workflow in this repository, so it is built here (#37).
+  # One from a branch of this repository is already built on push, the job skips it
+  pull_request:
 
 jobs:
   test:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
