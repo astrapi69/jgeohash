@@ -9,6 +9,16 @@ buildscript {
         classpath "io.freefair.gradle:lombok-plugin:$gradlePluginLombokVersion"
         classpath "com.github.ben-manes:gradle-versions-plugin:$gradlePluginVersionsVersion"
         classpath "gradle.plugin.com.hierynomus.gradle.plugins:license-gradle-plugin:$licenseGradlePluginVersion"
+        // The plugins pull these in with known vulnerabilities (Dependabot alerts on the graph that
+        // dependency-submission.yml submits): xstream through gradle-versions-plugin, plexus-utils
+        // and spring-core through license-gradle-plugin. Each one is lifted to the first version
+        // without the alerts; spring-core 4.3 is the newest line that keeps them on JDK 8, only
+        // a low-severity alert without any fixed 5.x version remains (GHSA-659m-px2c-25wj)
+        constraints {
+            classpath("com.thoughtworks.xstream:xstream:1.4.21")
+            classpath("org.codehaus.plexus:plexus-utils:3.6.1")
+            classpath("org.springframework:spring-core:4.3.30.RELEASE")
+        }
     }
 }
 
@@ -47,6 +57,15 @@ subprojects {
         testImplementation("de.alpharogroup:jobj-contract-verifier:$jobjContractVerifierVersion")
         testImplementation("org.meanbean:meanbean:$meanbeanVersion")
         testImplementation("org.testng:testng:$testngVersion")
+        constraints {
+            // The test libraries pull these in with known vulnerabilities (Dependabot alerts):
+            // jackson and classgraph through jobj-contract-verifier, commons-beanutils through
+            // silly-collections. Lifted to the first version without the alerts that runs on JDK 8
+            testImplementation("com.fasterxml.jackson.core:jackson-core:2.18.11")
+            testImplementation("com.fasterxml.jackson.core:jackson-databind:2.18.11")
+            testImplementation("io.github.classgraph:classgraph:4.8.112")
+            testImplementation("commons-beanutils:commons-beanutils:1.11.0")
+        }
     }
 
     // workhack for license issue #76
