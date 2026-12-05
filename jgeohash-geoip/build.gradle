@@ -2,7 +2,18 @@
 dependencies {
     implementation project(':jgeohash-core')
     implementation("com.maxmind.geoip:geoip-api:$geoipApiVersion")
-    implementation("de.alpharogroup:jcommons-lang:$jcommonsLangVersion")
+    implementation("de.alpharogroup:jcommons-lang:$jcommonsLangVersion") {
+        // jcommons-lang declares testng as a compile dependency, so testng 6.14.3 landed on the
+        // runtime classpath of every user of jgeohash-geoip; nothing here needs it at runtime
+        exclude group: "org.testng", module: "testng"
+    }
+    constraints {
+        // jcommons-lang pulls these in with known vulnerabilities (Dependabot alerts); they are on
+        // the runtime classpath, so users of jgeohash-geoip get the fixed versions too
+        implementation("org.apache.commons:commons-lang3:3.18.0")
+        implementation("commons-io:commons-io:2.14.0")
+        implementation("commons-beanutils:commons-beanutils:1.11.0")
+    }
 }
 
 license {

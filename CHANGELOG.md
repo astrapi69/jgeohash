@@ -35,6 +35,12 @@ CHANGED:
   for jgeohash-core and jgeohash-geoip instead of the nonexistent artifact jgeohash
 - CI caches the Gradle distribution and dependencies between runs, and uses actions/checkout
   v7.0.1 instead of v2
+- jgeohash-geoip no longer puts testng on the runtime classpath of its users (jcommons-lang
+  declared it as a compile dependency), and lifts commons-lang3 to 3.18.0, commons-io to 2.14.0
+  and commons-beanutils to 1.11.0, which jcommons-lang pulled in with known vulnerabilities
+- known vulnerable transitive dependencies of the tests (jackson, classgraph, commons-beanutils)
+  and of the build plugins (xstream, plexus-utils, spring-core) lifted to fixed versions that run
+  on JDK 8; update of testng version to 7.5.1
 
 Version 2.6
 -------------
